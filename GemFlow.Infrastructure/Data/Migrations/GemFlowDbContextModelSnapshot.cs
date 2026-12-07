@@ -36,7 +36,7 @@ namespace GemFlow.Infrastructure.Data.Migrations
 
                     b.Property<string>("Code")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Color")
                         .IsRequired()
@@ -45,6 +45,9 @@ namespace GemFlow.Infrastructure.Data.Migrations
                     b.Property<decimal>("CurrentWeight")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
+
+                    b.Property<int?>("GemstoneBatchId")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("RawWeight")
                         .HasPrecision(18, 4)
@@ -63,7 +66,50 @@ namespace GemFlow.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("GemstoneBatchId");
+
                     b.ToTable("Gemstones");
+                });
+
+            modelBuilder.Entity("GemFlow.Core.Entities.GemstoneBatch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BatchCode")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BatchCode")
+                        .IsUnique();
+
+                    b.ToTable("GemstoneBatches");
                 });
 
             modelBuilder.Entity("GemFlow.Core.Entities.GemstoneOperation", b =>
@@ -101,7 +147,80 @@ namespace GemFlow.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("GemstoneId");
+
                     b.ToTable("GemstoneOperations");
+                });
+
+            modelBuilder.Entity("GemFlow.Core.Entities.InventoryTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("GemstoneId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("TransactionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TransactionType")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GemstoneId");
+
+                    b.ToTable("InventoryTransactions");
+                });
+
+            modelBuilder.Entity("GemFlow.Core.Entities.Gemstone", b =>
+                {
+                    b.HasOne("GemFlow.Core.Entities.GemstoneBatch", "GemstoneBatch")
+                        .WithMany("Gemstones")
+                        .HasForeignKey("GemstoneBatchId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("GemstoneBatch");
+                });
+
+            modelBuilder.Entity("GemFlow.Core.Entities.GemstoneOperation", b =>
+                {
+                    b.HasOne("GemFlow.Core.Entities.Gemstone", "Gemstone")
+                        .WithMany("Operations")
+                        .HasForeignKey("GemstoneId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Gemstone");
+                });
+
+            modelBuilder.Entity("GemFlow.Core.Entities.InventoryTransaction", b =>
+                {
+                    b.HasOne("GemFlow.Core.Entities.Gemstone", "Gemstone")
+                        .WithMany("InventoryTransactions")
+                        .HasForeignKey("GemstoneId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Gemstone");
+                });
+
+            modelBuilder.Entity("GemFlow.Core.Entities.Gemstone", b =>
+                {
+                    b.Navigation("InventoryTransactions");
+
+                    b.Navigation("Operations");
+                });
+
+            modelBuilder.Entity("GemFlow.Core.Entities.GemstoneBatch", b =>
+                {
+                    b.Navigation("Gemstones");
                 });
 #pragma warning restore 612, 618
         }

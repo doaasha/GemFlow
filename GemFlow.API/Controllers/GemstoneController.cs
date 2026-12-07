@@ -1,4 +1,5 @@
-﻿using GemFlow.Core.Entities;
+﻿
+using GemFlow.Core.Entities;
 using GemFlow.Services.Gemstones;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,7 +21,6 @@ namespace GemFlow.API.Controllers
         public async Task<ActionResult<List<Gemstone>>> GetAll()
         {
             var gemstones = await _gemstoneService.GetAllAsync();
-
             return Ok(gemstones);
         }
 
@@ -28,14 +28,19 @@ namespace GemFlow.API.Controllers
         [HttpGet("{id:int}")]
         public async Task<ActionResult<Gemstone>> GetById(int id)
         {
-            var gemstone = await _gemstoneService.GetByIdAsync(id);
-
-            if (gemstone is null)
+            try
             {
-                return NotFound();
-            }
+                var gemstone = await _gemstoneService.GetByIdAsync(id);
 
-            return Ok(gemstone);
+                if (gemstone is null)
+                    return NotFound(new { message = "Gemstone not found." });
+
+                return Ok(gemstone);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
 
         // POST: api/Gemstone
@@ -75,9 +80,7 @@ namespace GemFlow.API.Controllers
                     await _gemstoneService.UpdateAsync(id, gemstone);
 
                 if (!updated)
-                {
-                    return NotFound();
-                }
+                    return NotFound(new { message = "Gemstone not found." });
 
                 return NoContent();
             }
@@ -95,15 +98,19 @@ namespace GemFlow.API.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var deleted = await _gemstoneService.DeleteAsync(id);
-
-            if (!deleted)
+            try
             {
-                return NotFound();
-            }
+                var deleted = await _gemstoneService.DeleteAsync(id);
 
-            return NoContent();
+                if (!deleted)
+                    return NotFound(new { message = "Gemstone not found." });
+
+                return NoContent();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
     }
-
 }

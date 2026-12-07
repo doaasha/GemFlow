@@ -1,4 +1,5 @@
-﻿namespace GemFlow.Core.Entities
+﻿
+namespace GemFlow.Core.Entities
 {
     public class GemstoneOperation
     {
@@ -17,5 +18,7 @@
         public DateTime OperationDate { get; set; } = DateTime.UtcNow;
 
         public string? Notes { get; set; }
+
+        public Gemstone? Gemstone { get; set; }
     }
 }

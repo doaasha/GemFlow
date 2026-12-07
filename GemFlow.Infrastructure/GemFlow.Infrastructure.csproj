@@ -21,7 +21,6 @@
 	  <Folder Include="Migrations\" />
 	  <Folder Include="Identity\" />
 	  <Folder Include="ExternalServices\" />
-	  <Folder Include="Repositories\" />
 	</ItemGroup>
 
 	<PropertyGroup>

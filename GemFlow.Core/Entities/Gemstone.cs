@@ -1,4 +1,5 @@
-﻿namespace GemFlow.Core.Entities
+﻿
+namespace GemFlow.Core.Entities
 {
     public class Gemstone
     {
@@ -19,5 +20,16 @@
         public string? Source { get; set; }
 
         public string Status { get; set; } = string.Empty;
+
+        
+        public int? GemstoneBatchId { get; set; }
+
+        public GemstoneBatch? GemstoneBatch { get; set; }
+
+        public ICollection<GemstoneOperation> Operations { get; set; }
+            = new List<GemstoneOperation>();
+
+        public ICollection<InventoryTransaction> InventoryTransactions { get; set; }
+            = new List<InventoryTransaction>();
     }
 }

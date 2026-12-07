@@ -1,8 +1,12 @@
+
 using GemFlow.Infrastructure.Data;
 using GemFlow.Infrastructure.Repositories;
 using GemFlow.Core.Interfaces;
 using GemFlow.Services.Gemstones;
+using GemFlow.Services.Inventory;
+using GemFlow.Services.GemstoneBatches;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,14 +19,27 @@ builder.Services.AddDbContext<GemFlowDbContext>(options =>
 builder.Services.AddScoped<IGemstoneRepository, GemstoneRepository>();
 builder.Services.AddScoped<IGemstoneService, GemstoneService>();
 
-// Add services to the container.
-builder.Services.AddControllers();
+builder.Services.AddScoped<IInventoryTransactionRepository, InventoryTransactionRepository>();
+builder.Services.AddScoped<InventoryTransactionService>();
+
+// Register Gemstone Batch services and repositories
+builder.Services.AddScoped<IGemstoneBatchRepository, GemstoneBatchRepository>();
+builder.Services.AddScoped<GemstoneBatchService>();
+
+// Add controllers and handle circular references
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler =
+            ReferenceHandler.IgnoreCycles;
+    });
+
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -31,8 +48,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
 app.MapControllers();
 
+// Weather Forecast
 var summaries = new[]
 {
     "Freezing", "Bracing", "Chilly", "Cool", "Mild",
